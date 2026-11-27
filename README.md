@@ -1,4 +1,4 @@
-# Dućan – Web Shop (Spring Boot + Thymeleaf + MongoDB)
+# Prodavnica – Web Shop (Spring Boot + Thymeleaf + MongoDB)
 
 Klasična server-side rendered (SSR) web prodavnica: katalog proizvoda, korpa, kreiranje
 porudžbina, korisnički nalozi i administrativni deo. Podaci se čuvaju u MongoDB bazi preko
