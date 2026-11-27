@@ -1,0 +1,35 @@
+# Local MongoDB for development: a SINGLE NODE REPLICA SET (required for transactions).
+# Usage: docker compose up -d
+# The health check initiates the replica set "rs0" on first start.
+services:
+  mongo-express:
+    image: mongo-express
+    container_name: webshop-mongo-express
+    environment:
+      ME_CONFIG_MONGODB_URL: mongodb://mongo:27017/?directConnection=true
+      ME_CONFIG_BASICAUTH_USERNAME: admin
+      ME_CONFIG_BASICAUTH_PASSWORD: admin
+    ports:
+      - "8082:8081"
+    depends_on:
+      - mongo
+  mongo:
+    image: mongo:8.0
+    container_name: webshop-mongo
+    command: ["--replSet", "rs0", "--bind_ip_all", "--port", "27017"]
+    ports:
+      - "27017:27017"
+    healthcheck:
+      test: >
+        echo "try { rs.status().ok } catch (e) { rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'localhost:27017'}]}).ok }"
+        | mongosh --port 27017 --quiet
+      interval: 5s
+      timeout: 30s
+      retries: 30
+    volumes:
+      - webshop-mongo-data:/data/db
+      - webshop-mongo-config:/data/configdb
+
+volumes:
+  webshop-mongo-data:
+  webshop-mongo-config:
